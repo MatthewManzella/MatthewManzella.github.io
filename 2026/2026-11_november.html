@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>November 2026 · Matthew Manzella</title>
+<meta name="description" content="What Matthew Manzella built, studied, and solved outside of work in November 2026.">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Matthew Manzella</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../index.html#areas">Areas</a></li>
+        <li><a href="../index.html#cleverbound">CleverBound</a></li>
+        <li><a href="../index.html#plan">Plan</a></li>
+        <li><a href="../index.html#issues" aria-current="page">Issues</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="issue">
+  <p class="issue-label">Issue No. 03</p>
+
+  <h1 class="issue-title">November <em>2026</em></h1>
+
+  <p class="lede">In November, I replaced the core of CleverBound with an exact optimization model. CleverBound is a school boundary planning website I built that assigns neighborhoods to schools based on limits a user sets. I also added automated tests to the website and added new housing to Plainfield School District 202's data.</p>
+
+  <ul class="glance">
+    <li><b>12</b><a href="#build">things built</a></li>
+    <li><b>6</b><a href="#read">topics studied</a></li>
+    <li><b>11</b><a href="#solve">challenges completed</a></li>
+  </ul>
+  <p class="tech"><span>Technologies</span> Python, Flask, SciPy, HiGHS, PostgreSQL, Supabase, React, TypeScript, Vitest, React Testing Library, Selenium, pytest, GitHub Actions, SVG, CSS, Render, GitHub, Claude Code</p>
+
+  <section id="build">
+    <div class="section-head"><span class="num">i.</span><h2>Build</h2></div>
+    <p class="section-note">Most of my building happens on Saturdays, and this month I fit in a few extra sessions when I had a free evening. All of it is part of the software engineering phase of my CleverBound roadmap.</p>
+
+    <article class="entry">
+      <time datetime="2026-11-06">Nov 06</time>
+      <div>
+        <h3>Replaced CleverBound's algorithm with an exact optimizer</h3>
+        <p class="plain">CleverBound used to build plans one neighborhood at a time and keep the first one that worked. It now finds the best plan that follows all of the user's settings.</p>
+        <figure class="dg">
+          <svg viewBox="0 0 560 222" role="img" aria-label="Bar chart of average miles traveled per student. Elementary fell from 0.90 to 0.85, Middle from 1.48 to 1.41, and High from 2.26 to 2.19.">
+            <rect class="bx" x="300" y="4" width="14" height="12"/><text class="sm" x="320" y="15">greedy algorithm</text>
+            <rect class="acf" x="440" y="4" width="14" height="12"/><text class="sm" x="460" y="15">exact optimizer</text>
+            <text x="0" y="62">Elementary</text>
+            <rect class="bx" x="100" y="38" width="162" height="16"/><text class="sm" x="270" y="51">0.90 mi</text>
+            <rect class="acf" x="100" y="58" width="153" height="16"/><text class="res" x="261" y="71" style="font-size:13px">0.85 mi</text>
+            <text x="0" y="124">Middle</text>
+            <rect class="bx" x="100" y="100" width="266" height="16"/><text class="sm" x="374" y="113">1.48 mi</text>
+            <rect class="acf" x="100" y="120" width="254" height="16"/><text class="res" x="362" y="133" style="font-size:13px">1.41 mi</text>
+            <text x="0" y="186">High</text>
+            <rect class="bx" x="100" y="162" width="407" height="16"/><text class="sm" x="515" y="175">2.26 mi</text>
+            <rect class="acf" x="100" y="182" width="394" height="16"/><text class="res" x="502" y="195" style="font-size:13px">2.19 mi</text>
+            <path class="ink" style="stroke-width:1" d="M100 30 V206"/>
+            <text class="sm" x="100" y="220">average miles per student, 162 benchmark scenarios</text>
+          </svg>
+          <figcaption>Average travel per student dropped at every school level.</figcaption>
+        </figure>
+        <dl class="facts">
+          <dt>Why</dt><dd>The old greedy algorithm sometimes loosened the user's settings to find a plan. I wanted plans that always follow them.</dd>
+          <dt>How</dt><dd>Rewrote the assignment as a mixed-integer linear program solved with HiGHS through <code>scipy.optimize.milp</code>. It first keeps the worst-off neighborhood's trip as short as possible, then minimizes total student-miles, all within an 18-second limit.</dd>
+          <dt>Result</dt><dd>Average travel dropped at every school level across 162 test scenarios. The longest extra High School trip fell from 3.34 to 2.40 miles. Merged as pull request #6.</dd>
+        </dl>
+        <ul class="stack"><li>Python</li><li>SciPy</li><li>HiGHS</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-06">Nov 06</time>
+      <div>
+        <h3>Kept each school zone in one piece</h3>
+        <p class="plain">School zones should be one connected area, so I stopped the optimizer from splitting them into separate pieces.</p>
+        <figure class="dg">
+          <svg viewBox="0 0 560 222" role="img" aria-label="Two maps of neighborhoods as dots split between two schools. Before, some neighborhoods are assigned to the far school and sit inside the other zone. After, each school's neighborhoods form one connected block.">
+            <text class="lbl" x="20" y="18">Before</text>
+            <text class="lbl" x="320" y="18">After</text>
+            <path class="grid" d="M275 10 V210"/>
+            <g transform="translate(20,0)">
+              <circle class="acf" cx="14" cy="48" r="6"/><circle class="acf" cx="52" cy="48" r="6"/><circle class="acf" cx="90" cy="48" r="6"/><circle class="bx hl" cx="128" cy="48" r="6"/><circle class="bx hl" cx="166" cy="48" r="6"/><circle class="acf" cx="204" cy="48" r="6"/>
+              <circle class="acf" cx="14" cy="78" r="6"/><circle class="acf" cx="52" cy="78" r="6"/><circle class="bx hl" cx="90" cy="78" r="6"/><circle class="bx hl" cx="128" cy="78" r="6"/><circle class="bx hl" cx="166" cy="78" r="6"/><circle class="bx hl" cx="204" cy="78" r="6"/>
+              <circle class="acf" cx="14" cy="108" r="6"/><rect class="bx dk" x="44" y="100" width="16" height="16"/><circle class="acf" cx="90" cy="108" r="6"/><circle class="bx hl" cx="128" cy="108" r="6"/><rect class="bx hl" x="158" y="100" width="16" height="16"/><circle class="bx hl" cx="204" cy="108" r="6"/>
+              <circle class="acf" cx="14" cy="138" r="6"/><circle class="acf" cx="52" cy="138" r="6"/><circle class="acf" cx="90" cy="138" r="6"/><circle class="bx hl" cx="128" cy="138" r="6"/><circle class="acf" cx="166" cy="138" r="6"/><circle class="bx hl" cx="204" cy="138" r="6"/>
+              <circle class="acf" cx="14" cy="168" r="6"/><circle class="acf" cx="52" cy="168" r="6"/><circle class="acf" cx="90" cy="168" r="6"/><circle class="bx hl" cx="128" cy="168" r="6"/><circle class="bx hl" cx="166" cy="168" r="6"/><circle class="bx hl" cx="204" cy="168" r="6"/>
+              <circle class="ln dash" cx="204" cy="48" r="13"/><circle class="ln dash" cx="90" cy="78" r="13"/><circle class="ln dash" cx="166" cy="138" r="13"/>
+              <text class="sm" x="110" y="204" text-anchor="middle">3 detached pieces</text>
+            </g>
+            <g transform="translate(320,0)">
+              <circle class="acf" cx="14" cy="48" r="6"/><circle class="acf" cx="52" cy="48" r="6"/><circle class="acf" cx="90" cy="48" r="6"/><circle class="bx hl" cx="128" cy="48" r="6"/><circle class="bx hl" cx="166" cy="48" r="6"/><circle class="bx hl" cx="204" cy="48" r="6"/>
+              <circle class="acf" cx="14" cy="78" r="6"/><circle class="acf" cx="52" cy="78" r="6"/><circle class="acf" cx="90" cy="78" r="6"/><circle class="bx hl" cx="128" cy="78" r="6"/><circle class="bx hl" cx="166" cy="78" r="6"/><circle class="bx hl" cx="204" cy="78" r="6"/>
+              <circle class="acf" cx="14" cy="108" r="6"/><rect class="bx dk" x="44" y="100" width="16" height="16"/><circle class="acf" cx="90" cy="108" r="6"/><circle class="bx hl" cx="128" cy="108" r="6"/><rect class="bx hl" x="158" y="100" width="16" height="16"/><circle class="bx hl" cx="204" cy="108" r="6"/>
+              <circle class="acf" cx="14" cy="138" r="6"/><circle class="acf" cx="52" cy="138" r="6"/><circle class="acf" cx="90" cy="138" r="6"/><circle class="bx hl" cx="128" cy="138" r="6"/><circle class="bx hl" cx="166" cy="138" r="6"/><circle class="bx hl" cx="204" cy="138" r="6"/>
+              <circle class="acf" cx="14" cy="168" r="6"/><circle class="acf" cx="52" cy="168" r="6"/><circle class="acf" cx="90" cy="168" r="6"/><circle class="bx hl" cx="128" cy="168" r="6"/><circle class="bx hl" cx="166" cy="168" r="6"/><circle class="bx hl" cx="204" cy="168" r="6"/>
+              <path class="ln ac dash" d="M109 32 V184"/>
+              <text class="sm" x="110" y="204" text-anchor="middle">two connected zones</text>
+            </g>
+          </svg>
+          <figcaption>Squares are schools and dots are neighborhoods. The circled neighborhoods were cut off from the rest of their zone.</figcaption>
+        </figure>
+        <dl class="facts">
+          <dt>Why</dt><dd>Elementary plans averaged about 8 detached pieces, covering roughly 900 students.</dd>
+          <dt>How</dt><dd>Mapped which neighborhoods border each other with a Delaunay triangulation, then required each zone to grow outward from its school.</dd>
+          <dt>Result</dt><dd>Split zones disappeared from all 108 Middle and High School scenarios and dropped from 53 to 16 of 54 Elementary scenarios. The remaining 16 return a warning explaining why.</dd>
+        </dl>
+        <ul class="stack"><li>Python</li><li>SciPy</li><li>HiGHS</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-06">Nov 06</time>
+      <div>
+        <h3>Fixed east-west distances</h3>
+        <p class="plain">CleverBound was overstating east-west distances by about a third, so I fixed the formula.</p>
+        <dl class="facts">
+          <dt>How</dt><dd>A degree of longitude is shorter than a degree of latitude at Plainfield's location, so I scaled longitude by the cosine of the latitude.</dd>
+          <dt>Result</dt><dd>Distances now match real-world distances within 0.5%.</dd>
+        </dl>
+        <ul class="stack"><li>Python</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-06">Nov 06</time>
+      <div>
+        <h3>Explained plans that can't meet every setting</h3>
+        <p class="plain">When a user's settings can't all be met, CleverBound now returns the closest plan and a sentence explaining what it missed.</p>
+        <dl class="facts">
+          <dt>How</dt><dd>The optimizer finds the plan with the smallest enrollment shortfall, and the <code>/align</code> endpoint returns a new <code>warnings</code> list without changing its existing fields.</dd>
+        </dl>
+        <ul class="stack"><li>Python</li><li>Flask</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-06">Nov 06</time>
+      <div>
+        <h3>Kept the databases from pausing</h3>
+        <p class="plain">I kept CleverBound's databases from shutting down after a week without use.</p>
+        <dl class="facts">
+          <dt>Why</dt><dd>A paused Supabase database took about 10 seconds to wake up, long enough to make requests fail.</dd>
+          <dt>How</dt><dd>Added a quick query for each database to the <code>/warmup</code> endpoint, which a scheduled job already calls every 10 minutes.</dd>
+        </dl>
+        <ul class="stack"><li>Python</li><li>Flask</li><li>Supabase</li><li>Render</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-14">Nov 14</time>
+      <div>
+        <h3>Archived the original algorithm and cleaned up the backend</h3>
+        <p class="plain">I saved the original algorithm in its own repository, then removed it and other unused code from the live backend.</p>
+        <figure class="dg">
+          <svg viewBox="0 0 560 230" role="img" aria-label="Files removed from the backend, shown crossed out, beside folders that were renamed. Application code shrank from 3,349 to 2,346 lines.">
+            <text class="lbl" x="0" y="18">Removed</text>
+            <path class="grid" d="M0 28 H240"/>
+            <text class="fade" x="0" y="54" style="text-decoration:line-through">Optimizer.py</text>
+            <text class="fade" x="0" y="80" style="text-decoration:line-through">OptimizationExplorer.py</text>
+            <text class="fade" x="0" y="106" style="text-decoration:line-through">ReassignmentManager.py</text>
+            <text class="fade" x="0" y="132" style="text-decoration:line-through">14 txt data files</text>
+            <text class="fade" x="0" y="158" style="text-decoration:line-through">equivalence_check.py</text>
+            <text class="lbl" x="270" y="18">Renamed</text>
+            <path class="grid" d="M270 28 H560"/>
+            <text class="sm" x="270" y="54">FileReading/</text><text x="270" y="74">DataLoading/</text>
+            <text class="sm" x="270" y="104">FileWriting/</text><text x="270" y="124">SolutionWriting/</text>
+            <text class="sm" x="270" y="154">DataStructures/FileBased/</text><text x="270" y="174">DataStructures/Base/</text>
+            <path class="ln ac" d="M262 48 V70 M262 98 V120 M262 148 V170"/>
+            <rect class="bx hl" x="0" y="190" width="560" height="38"/>
+            <text x="12" y="215">Application code</text>
+            <text class="res" x="548" y="216" text-anchor="end">3,349 &rarr; 2,346 lines</text>
+          </svg>
+          <figcaption>Files removed and folders renamed in the backend cleanup.</figcaption>
+        </figure>
+        <dl class="facts">
+          <dt>How</dt><dd>Exported the last version before the optimizer into a separate repository, where it still runs offline. In the live backend, I removed the old files, renamed folders to match the database design, and compared 72 scenarios before and after to confirm the results didn't change.</dd>
+          <dt>Result</dt><dd>The backend shrank by about 30% with identical results. Merged as pull request #8.</dd>
+        </dl>
+        <ul class="stack"><li>Python</li><li>GitHub</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-14">Nov 14</time>
+      <div>
+        <h3>Added unit tests to the website</h3>
+        <p class="plain">CleverBound's backend already had automated tests, but its website had none. The website now has 145, covering every line of code.</p>
+        <dl class="facts">
+          <dt>How</dt><dd>Used Vitest and React Testing Library with a 100% coverage requirement, so the test run fails if any code goes untested.</dd>
+          <dt>Result</dt><dd>Merged as pull request #6 in the frontend repository.</dd>
+        </dl>
+        <ul class="stack"><li>React</li><li>TypeScript</li><li>Vitest</li><li>React Testing Library</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-20">Nov 20</time>
+      <div>
+        <h3>Added browser tests</h3>
+        <p class="plain">I built a second test suite that opens CleverBound in Chrome or Edge and clicks through it like a user would.</p>
+        <dl class="facts">
+          <dt>How</dt><dd>Wrote it in Python with Selenium and pytest, using a fake backend so the tests run offline and can check the exact requests the site sends. GitHub Actions runs it on every pull request.</dd>
+          <dt>Result</dt><dd>82 tests pass in about 75 seconds. Merged as pull request #7.</dd>
+        </dl>
+        <ul class="stack"><li>Python</li><li>Selenium</li><li>pytest</li><li>GitHub Actions</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-21">Nov 20&ndash;21</time>
+      <div>
+        <h3>Redesigned the home page emblem</h3>
+        <p class="plain">I replaced the compass on CleverBound's home page with four slowly turning rings around the logo.</p>
+        <dl class="facts">
+          <dt>Why</dt><dd>My first version spun too fast and looked like a glitch on phones.</dd>
+          <dt>How</dt><dd>Built in SVG and CSS using colors from the logo. The rings turn at different speeds, so their gaps line up about every 17 seconds, and their color deepens at that moment.</dd>
+          <dt>Result</dt><dd>Merged as pull request #10.</dd>
+        </dl>
+        <ul class="stack"><li>React</li><li>SVG</li><li>CSS</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-23">Nov 23</time>
+      <div>
+        <h3>Added two new Plainfield developments</h3>
+        <p class="plain">I estimated how many students two new subdivisions will add to Plainfield School District 202 and added them to CleverBound.</p>
+        <dl class="facts">
+          <dt>How</dt><dd>Neither builder publishes student counts, so I estimated them from unit counts and typical students per home. I only count developments that have broken ground or started selling.</dd>
+          <dt>Result</dt><dd>Vista Ridge adds 250 students and Noble Reserve adds 90. That pushed High School enrollment past the default fill limit, which a unit test caught, so I raised the default from 94% to 96%.</dd>
+        </dl>
+        <ul class="stack"><li>PostgreSQL</li><li>Supabase</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-23">Nov 23</time>
+      <div>
+        <h3>Kept every plan under 10 seconds</h3>
+        <p class="plain">I narrowed the website's allowed settings so every plan finishes in under 10 seconds.</p>
+        <dl class="facts">
+          <dt>Why</dt><dd>Some settings used the optimizer's full 18-second limit.</dd>
+          <dt>How</dt><dd>Ran batches of plans across the range of settings and timed each one.</dd>
+          <dt>Result</dt><dd>The slowest allowed setting now takes 7.5 seconds. The change went live through the database without a website update.</dd>
+        </dl>
+        <ul class="stack"><li>Python</li><li>PostgreSQL</li></ul>
+      </div>
+    </article>
+
+    <article class="entry">
+      <time datetime="2026-11-23">Nov 23</time>
+      <div>
+        <h3>Added a "planned" status for neighborhoods</h3>
+        <p class="plain">CleverBound's database can now store approved developments that haven't started construction, without counting them in any plan.</p>
+        <figure class="dg">
+          <svg viewBox="0 0 560 372" role="img" aria-label="The neighborhoods table in three stages. Before, it has a true or false developing column. Migration 005 adds a status column beside it. Migration 006 removes the developing column, leaving status with current, developing, and planned values.">
+            <defs><marker id="n4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" class="ah"/></marker></defs>
+            <text class="lbl" x="0" y="31">Before</text>
+            <rect class="bx" x="230" y="10" width="120" height="32"/><text x="290" y="31" text-anchor="middle">developing</text>
+            <rect class="bx" x="230" y="42" width="120" height="26"/><text class="sm" x="290" y="60" text-anchor="middle">false</text>
+            <rect class="bx" x="230" y="68" width="120" height="26"/><text class="sm" x="290" y="86" text-anchor="middle">true</text>
+            <text class="res" x="306" y="119">Migration 005: add status</text>
+            <path class="ln" d="M290 98 V128" marker-end="url(#n4)"/>
+            <text class="lbl" x="0" y="153">Both columns</text>
+            <rect class="bx" x="230" y="132" width="120" height="32"/><text x="290" y="153" text-anchor="middle">developing</text>
+            <rect class="bx hl" x="350" y="132" width="120" height="32"/><text x="410" y="153" text-anchor="middle">status</text>
+            <rect class="bx" x="230" y="164" width="120" height="26"/><text class="sm" x="290" y="182" text-anchor="middle">false</text>
+            <rect class="bx" x="350" y="164" width="120" height="26"/><text class="sm" x="410" y="182" text-anchor="middle">current</text>
+            <rect class="bx" x="230" y="190" width="120" height="26"/><text class="sm" x="290" y="208" text-anchor="middle">true</text>
+            <rect class="bx" x="350" y="190" width="120" height="26"/><text class="sm" x="410" y="208" text-anchor="middle">developing</text>
+            <text class="res" x="394" y="241" text-anchor="end">Migration 006: remove developing</text>
+            <path class="ln" d="M410 220 V250" marker-end="url(#n4)"/>
+            <text class="lbl" x="0" y="275">After</text>
+            <rect class="bx hl" x="350" y="254" width="120" height="32"/><text x="410" y="275" text-anchor="middle">status</text>
+            <rect class="bx" x="350" y="286" width="120" height="26"/><text class="sm" x="410" y="304" text-anchor="middle">current</text>
+            <rect class="bx" x="350" y="312" width="120" height="26"/><text class="sm" x="410" y="330" text-anchor="middle">developing</text>
+            <rect class="bx dk" x="350" y="338" width="120" height="26"/><text class="sm on-dk" x="410" y="356" text-anchor="middle">planned</text>
+          </svg>
+          <figcaption>The new column went in before the old one came out. The live site kept working at every step.</figcaption>
+        </figure>
+        <dl class="facts">
+          <dt>How</dt><dd>Replaced the true-or-false <code>developing</code> column with a <code>status</code> column. I added the new column first and removed the old one later, so the live site never broke.</dd>
+          <dt>Result</dt><dd>School plans stayed identical before and after.</dd>
+        </dl>
+        <ul class="stack"><li>PostgreSQL</li><li>Supabase</li></ul>
+      </div>
+    </article>
+  </section>
+
+  <section id="read" class="study">
+    <div class="section-head"><span class="num">ii.</span><h2>Read</h2></div>
+    <p class="section-note">I finished browser fundamentals with a lesson on accessibility, then reviewed the basics of React to strengthen my general frontend knowledge and get better at building interfaces from scratch. I ended with a review of the whole series.</p>
+
+    <article class="entry"><time datetime="2026-11-03">Nov 03</time><div><h3>Accessibility basics</h3><p>How screen readers see a page, plus semantic HTML, keyboard navigation, ARIA attributes, and color contrast.</p></div></article>
+    <article class="entry"><time datetime="2026-11-05">Nov 05</time><div><h3>React's virtual DOM</h3><p>How React compares old and new versions of a page to decide what to update, and why list items need stable keys.</p></div></article>
+    <article class="entry"><time datetime="2026-11-10">Nov 10</time><div><h3>React re-renders</h3><p>What makes a component re-render, why state should be replaced instead of changed in place, and when memoization helps.</p></div></article>
+    <article class="entry"><time datetime="2026-11-12">Nov 12</time><div><h3>The rules of hooks</h3><p>Why hooks must run in the same order every time, and how effect dependencies and cleanup work.</p></div></article>
+    <article class="entry"><time datetime="2026-11-17">Nov 17</time><div><h3>Controlled and uncontrolled inputs</h3><p>Form inputs whose value lives in React state versus in the browser, and when to use each.</p></div></article>
+    <article class="entry"><time datetime="2026-11-19">Nov 19</time><div><h3>Series review</h3><p>A review of all nine lessons, from how browsers draw a page to React forms.</p></div></article>
+  </section>
+
+  <section id="solve">
+    <div class="section-head"><span class="num">iii.</span><h2>Solve</h2></div>
+    <p class="section-note">I continued working through the <a href="https://neetcode.io/practice/practice/neetcode150">Blind 150</a> on Monday and Wednesday evenings, attempting each problem without outside help. I completed 11 this month, bringing my total to 46.</p>
+  </section>
+
+  <nav class="pager" aria-label="Issues">
+    <a href="2026-10_october.html">&larr; No. 02</a>
+    <a href="../index.html#issues">All issues</a>
+  </nav>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Matthew Manzella</span>
+    <span>Updated monthly</span>
+  </div>
+</footer>
+</body>
+</html>
